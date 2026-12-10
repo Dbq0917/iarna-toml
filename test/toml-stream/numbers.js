@@ -45,7 +45,7 @@ test('long integer TOML values', function (t) {
     var input = {number: 3140}
 
     var output = stringify(input)
-    t.equals(output, 'number = 3_140\n', 'got expected output')
+    t.equals(output, 'number = 3140\n', 'got expected output')
     t.same(TOML.parse(output), input, 'round trip test worked')
     t.end()
   })
@@ -55,7 +55,7 @@ test('long integer TOML values', function (t) {
     var output = stringify(input)
     t.equals(
       output,
-      'number1 = 3_140\nnumber2 = 41_500\nnumber3 = 303_000\nnumber4 = 8_080_000\n',
+      'number1 = 3140\nnumber2 = 41500\nnumber3 = 303000\nnumber4 = 8080000\n',
       'got expected output'
     )
     t.same(TOML.parse(output), input, 'round trip test worked')
@@ -93,7 +93,7 @@ test('long floating-point TOML values', function (t) {
   t.test('with one value', function (t) {
     var input = {number: 3140.12345}
     var output = stringify(input)
-    t.equals(output, 'number = 3_140.12345\n', 'got expected output')
+    t.equals(output, 'number = 3140.12345\n', 'got expected output')
     t.same(TOML.parse(output), input, 'round trip test worked')
     t.end()
   })
@@ -108,10 +108,10 @@ test('long floating-point TOML values', function (t) {
     var output = stringify(input)
     t.equals(
       output,
-      'number1 = 3_140.1259\n' +
-        'number2 = 41_500.763\n' +
-        'number3 = 303_000.03\n' +
-        'number4 = 8_080_000.1\n',
+      'number1 = 3140.1259\n' +
+        'number2 = 41500.763\n' +
+        'number3 = 303000.03\n' +
+        'number4 = 8080000.1\n',
       'got expected output'
     )
     t.same(TOML.parse(output), input, 'round trip test worked')

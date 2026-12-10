@@ -24,7 +24,7 @@ test('arrays to TOML', function (t) {
       t.ifError(er, 'empty array successfully converted')
 
       if (!er) {
-        t.equals(output, 'irie = [ ]\n')
+        t.equals(output, 'irie = []\n')
         t.same(TOML.parse(output), input, 'round trip test worked')
       }
       t.end()
@@ -37,7 +37,7 @@ test('arrays to TOML', function (t) {
       t.ifError(er, 'integer array successfully converted')
 
       if (!er) {
-        t.equals(output, 'irate = [ 0, 1, 2 ]\n')
+        t.equals(output, 'irate = [0,1,2]\n')
         t.same(TOML.parse(output), input, 'round trip test worked')
       }
       t.end()
@@ -54,14 +54,7 @@ test('arrays to TOML', function (t) {
       ]
     }
 
-    var expected = [
-      'airy = [',
-      '  [ 1, 2 ],',
-      '  [ "buckle", "my", "shoe" ],',
-      '  [ 3, 4 ],',
-      '  [ "open", "the", "door" ]',
-      ']'
-    ].join('\n') + '\n'
+    var expected = 'airy = [[1,2],["buckle","my","shoe"],[3,4],["open","the","door"]]\n'
 
     toTOMLString(input, function (er, output) {
       t.ifError(er, 'array of arrays successfully converted')
@@ -83,13 +76,7 @@ test('arrays to TOML', function (t) {
       ]
     }
 
-    var expected = [
-      'airy = [',
-      '  [ 2017-08-10T08:34:12.666Z ],',
-      '  [ 2012-09-06T12:34:00.000Z ],',
-      '  [ 1999-04-16T18:11:58.123Z ]',
-      ']'
-    ].join('\n') + '\n'
+    var expected = 'airy = [[2017-08-10T08:34:12.666Z],[2012-09-06T12:34:00.000Z],[1999-04-16T18:11:58.123Z]]\n'
 
     toTOMLString(input, function (er, output) {
       t.ifError(er, 'array of arrays successfully converted')
@@ -121,13 +108,7 @@ test('arrays to TOML', function (t) {
       ]
     }
 
-    var expected = [
-      'aerie = [',
-      '  [ [ 1, 2 ], [ 3, 4 ] ],',
-      '  [ [ 5, 6 ], [ 7, 8 ] ],',
-      '  [ [ "a", "b", "c" ], [ "d", "e", "f" ], [ "g", "h", "i", "j" ] ]',
-      ']'
-    ].join('\n') + '\n'
+    var expected = 'aerie = [[[1,2],[3,4]],[[5,6],[7,8]],[["a","b","c"],["d","e","f"],["g","h","i","j"]]]\n'
 
     toTOMLString(input, function (er, output) {
       t.ifError(er, 'array of arrays of arrays successfully converted')

@@ -5,9 +5,9 @@ const TOML = require('..')
 const roundtrip = {
   'toJSON is not a function': {obj: {a: {toJSON: 'EXAMPLE'}}, toml: `[a]\ntoJSON = "EXAMPLE"\n`},
   'array of arrays': {obj: {a: [[5], [23]]},
-    toml: 'a = [ [ 5 ], [ 23 ] ]\n',
+    toml: 'a = [[5],[23]]\n',
     'array of tables': {obj: {a: [{b: 5}, {b: 23}]}, toml: '[[a]]\nb = 5\n\n[[a]]\nb = 23\n'}},
-  'inline objects': {obj: {a: [[{a: 23}, {}]]}, toml: `a = [ [ { a = 23 }, { } ] ]\n`},
+  'inline objects': {obj: {a: [[{a: 23}, {}]]}, toml: `a = [[{a=23},{}]]\n`},
   'keys with quotes': {obj: {'a"b': 123}, toml: `"a\\"b" = 123\n`},
   'multiline values ending in quotes': {obj: {a: 'abc\n"def"'}, toml: `a = """\nabc\n"def"\\\n"""\n`}
 }
@@ -18,15 +18,15 @@ const good = {
   'null is removed': {obj: {a: null, b: 'hi'}, toml: `b = "hi"\n`},
   'undefined is removed': {obj: {a: undefined, b: 'hi'}, toml: `b = "hi"\n`},
   'NaN is NOT removed': {obj: {a: NaN, b: 'hi'}, toml: `a = nan\nb = "hi"\n`},
-  'null is removed from arrays': {obj: {a: [null]}, toml: `a = [ ]\n`},
-  'undefined is removed from arrays': {obj: {a: [23, undefined]}, toml: `a = [ 23 ]\n`},
-  'NaN is NOT removed from arrays': {obj: {a: [NaN, 23]}, toml: `a = [ nan, 23 ]\n`},
+  'null is removed from arrays': {obj: {a: [null]}, toml: `a = []\n`},
+  'undefined is removed from arrays': {obj: {a: [23, undefined]}, toml: `a = [23]\n`},
+  'NaN is NOT removed from arrays': {obj: {a: [NaN, 23]}, toml: `a = [nan,23]\n`},
   'Invalid Date in scalar': {obj: {a: 1, b: new Date('BAD')}, toml: 'a = 1\n'},
-  'Invalid Date in list': {obj: {a: [new Date('nope')]}, toml: `a = [ ]\n`},
+  'Invalid Date in list': {obj: {a: [new Date('nope')]}, toml: `a = []\n`},
   'infinity': {obj: {a: Infinity}, toml: `a = inf\n`},
   '-infinity': {obj: {a: -Infinity}, toml: `a = -inf\n`},
   '-0': {obj: {a: -0}, toml: 'a = -0.0\n'},
-  'multiline': {obj: {a: [ 'abc', 'ghi', 'abc', 'ghi', 'abc', 'ghi', 'abc', 'ghi', 'abc' ]}, toml: 'a = [\n  "abc",\n  "ghi",\n  "abc",\n  "ghi",\n  "abc",\n  "ghi",\n  "abc",\n  "ghi",\n  "abc"\n]\n'}
+  'multiline': {obj: {a: [ 'abc', 'ghi', 'abc', 'ghi', 'abc', 'ghi', 'abc', 'ghi', 'abc' ]}, toml: 'a = ["abc","ghi","abc","ghi","abc","ghi","abc","ghi","abc"]\n'}
 }
 const bad = {
   'stringify null': null,

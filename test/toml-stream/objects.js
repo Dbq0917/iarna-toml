@@ -53,11 +53,9 @@ test('composite objects to TOML', function (t) {
       'integer = 9',
       'float = 1.41421',
       'string = "herro"',
-      '',
       '  [object.child1]',
       '  value1 = 1',
       '  value2 = 2',
-      '',
       '  [object.child2]',
       '  hello = "there"'
     ].join('\n') + '\n'
@@ -108,7 +106,6 @@ test('composite objects to TOML', function (t) {
       '[with.a]',
       'thing = "here"',
       'and = "there"',
-      '',
       '[with.a.deeply.nested]',
       'object = true'
     ].join('\n') + '\n'

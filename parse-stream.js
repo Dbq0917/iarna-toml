@@ -3,6 +3,7 @@ module.exports = parseStream
 
 const stream = require('stream')
 const TOMLParser = require('./lib/toml-parser.js')
+const prettyError = require('./parse-pretty-error.js')
 
 function parseStream (stm) {
   if (stm) {
@@ -14,6 +15,7 @@ function parseStream (stm) {
 
 function parseReadable (stm) {
   const parser = new TOMLParser()
+  let source = ''
   stm.setEncoding('utf8')
   return new Promise((resolve, reject) => {
     let readable
@@ -25,7 +27,7 @@ function parseReadable (stm) {
       try {
         resolve(parser.finish())
       } catch (err) {
-        reject(err)
+        reject(prettyError(err, source))
       }
     }
     function error (err) {
@@ -40,10 +42,11 @@ function parseReadable (stm) {
       readable = true
       let data
       while ((data = stm.read()) !== null) {
+        source += data
         try {
           parser.parse(data)
         } catch (err) {
-          return error(err)
+          return error(prettyError(err, source))
         }
       }
       readable = false
@@ -58,23 +61,27 @@ function parseReadable (stm) {
 
 function parseTransform () {
   const parser = new TOMLParser()
+  let source = ''
   return new stream.Transform({
     objectMode: true,
     transform (chunk, encoding, cb) {
       try {
-        parser.parse(chunk.toString(encoding))
+        const encodingName = encoding === 'buffer' ? 'utf8' : encoding
+        const data = typeof chunk === 'string' ? chunk : chunk.toString(encodingName)
+        source += data
+        parser.parse(data)
+        cb()
       } catch (err) {
-        this.emit('error', err)
+        cb(prettyError(err, source))
       }
-      cb()
     },
     flush (cb) {
       try {
         this.push(parser.finish())
+        cb()
       } catch (err) {
-        this.emit('error', err)
+        cb(prettyError(err, source))
       }
-      cb()
     }
   })
 }

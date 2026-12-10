@@ -42,10 +42,8 @@ test('arrays of tables to TOML', function (t) {
     var expected = [
       '[[section]]',
       'key = "value1"',
-      '',
       '[[section]]',
       'key = "value2"',
-      '',
       '[[section]]',
       'key = "value3"'
     ].join('\n') + '\n'
@@ -73,10 +71,8 @@ test('arrays of tables to TOML', function (t) {
     var expected = [
       '[[section]]',
       'key = "value1"',
-      '',
       '[[section]]',
       'key = 4',
-      '',
       '[[section]]',
       'key = true'
     ].join('\n') + '\n'
@@ -102,10 +98,8 @@ test('arrays of tables to TOML', function (t) {
     var expected = [
       '[[section1]]',
       'key = "value1"',
-      '',
       '[[section2]]',
       'key = "value2"',
-      '',
       '[[section3]]',
       'key = "value3"'
     ].join('\n') + '\n'

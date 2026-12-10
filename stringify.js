@@ -11,7 +11,8 @@ function stringify (obj) {
   if (obj == null) return null
   const type = tomlType(obj)
   if (type !== 'table') throw typeError(type)
-  return stringifyObject('', '', obj)
+  const result = stringifyObject('', '', obj)
+  return result.length === 0 || result.endsWith('\n') ? result : result + '\n'
 }
 
 function typeError (type) {
@@ -26,15 +27,23 @@ function getComplexKeys (obj) {
 }
 
 function toJSON (obj) {
-  let nobj = Array.isArray(obj) ? [] : Object.prototype.hasOwnProperty.call(obj, '__proto__') ? {['__proto__']: undefined} : {}
-  for (let prop of Object.keys(obj)) {
-    if (obj[prop] && typeof obj[prop].toJSON === 'function' && !('toISOString' in obj[prop])) {
+  let nobj
+  const keys = Object.keys(obj)
+  for (let ii = 0; ii < keys.length; ++ii) {
+    const prop = keys[ii]
+    if (obj[prop] && typeof obj[prop] === 'object' && typeof obj[prop].toJSON === 'function' && !('toISOString' in obj[prop])) {
+      if (!nobj) {
+        nobj = Array.isArray(obj)
+          ? []
+          : Object.prototype.hasOwnProperty.call(obj, '__proto__') ? {['__proto__']: undefined} : {}
+        for (let jj = 0; jj < ii; ++jj) nobj[keys[jj]] = obj[keys[jj]]
+      }
       nobj[prop] = obj[prop].toJSON()
-    } else {
+    } else if (nobj) {
       nobj[prop] = obj[prop]
     }
   }
-  return nobj
+  return nobj || obj
 }
 
 function stringifyObject (prefix, indent, obj) {
@@ -51,7 +60,6 @@ function stringifyObject (prefix, indent, obj) {
       result.push(inlineIndent + stringifyKey(key) + ' = ' + stringifyAnyInline(obj[key], true))
     }
   })
-  if (result.length > 0) result.push('')
   const complexIndent = prefix && inlineKeys.length > 0 ? indent + '  ' : ''
   complexKeys.forEach(key => {
     result.push(stringifyComplex(prefix, complexIndent, key, obj[key]))
@@ -73,7 +81,7 @@ function isInline (value) {
     case 'array':
       return value.length === 0 || tomlType(value[0]) !== 'table'
     case 'table':
-      return Object.keys(value).length === 0
+      return false
     /* istanbul ignore next */
     default:
       return false
@@ -186,8 +194,7 @@ function stringifyInline (value, type) {
 }
 
 function stringifyInteger (value) {
-  /* eslint-disable security/detect-unsafe-regex */
-  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '_')
+  return String(value)
 }
 
 function stringifyFloat (value) {
@@ -200,8 +207,7 @@ function stringifyFloat (value) {
   } else if (Object.is(value, -0)) {
     return '-0.0'
   }
-  const [int, dec] = String(value).split('.')
-  return stringifyInteger(int) + '.' + dec
+  return String(value)
 }
 
 function stringifyBoolean (value) {
@@ -214,23 +220,17 @@ function stringifyDatetime (value) {
 
 function stringifyInlineArray (values) {
   values = toJSON(values)
-  let result = '['
   const stringified = values.map(_ => stringifyInline(_))
-  if (stringified.join(', ').length > 60 || /\n/.test(stringified)) {
-    result += '\n  ' + stringified.join(',\n  ') + '\n'
-  } else {
-    result += ' ' + stringified.join(', ') + (stringified.length > 0 ? ' ' : '')
-  }
-  return result + ']'
+  return '[' + stringified.join(',') + ']'
 }
 
 function stringifyInlineTable (value) {
   value = toJSON(value)
   const result = []
   Object.keys(value).forEach(key => {
-    result.push(stringifyKey(key) + ' = ' + stringifyAnyInline(value[key], false))
+    result.push(stringifyKey(key) + '=' + stringifyAnyInline(value[key], false))
   })
-  return '{ ' + result.join(', ') + (result.length > 0 ? ' ' : '') + '}'
+  return '{' + result.join(',') + '}'
 }
 
 function stringifyComplex (prefix, indent, key, value) {
@@ -253,7 +253,7 @@ function stringifyArrayOfTables (prefix, indent, key, values) {
   const fullKey = prefix + stringifyKey(key)
   let result = ''
   values.forEach(table => {
-    if (result.length > 0) result += '\n'
+    if (result.length > 0 && !result.endsWith('\n')) result += '\n'
     result += indent + '[[' + fullKey + ']]\n'
     result += stringifyObject(fullKey + '.', indent, table)
   })
@@ -263,8 +263,10 @@ function stringifyArrayOfTables (prefix, indent, key, values) {
 function stringifyComplexTable (prefix, indent, key, value) {
   const fullKey = prefix + stringifyKey(key)
   let result = ''
-  if (getInlineKeys(value).length > 0) {
-    result += indent + '[' + fullKey + ']\n'
+  const body = stringifyObject(fullKey + '.', indent, value)
+  if (getInlineKeys(value).length > 0 || Object.keys(value).length === 0) {
+    result += indent + '[' + fullKey + ']'
   }
-  return result + stringifyObject(fullKey + '.', indent, value)
+  if (body) result += (result ? '\n' : '') + body
+  return result
 }

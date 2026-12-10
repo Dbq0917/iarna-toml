@@ -1,8 +1,8 @@
 import { Transform } from "stream";
 
-type JsonValue = boolean | number | string | JsonMap | JsonArray | Date
+type JsonValue = boolean | number | bigint | string | JsonMap | JsonArray | Date
 type JsonArray = JsonValue[]
-type AnyJson = boolean | number | string | JsonMap | Date | JsonArray | JsonArray[]
+type AnyJson = boolean | number | bigint | string | JsonMap | Date | JsonArray | JsonArray[]
 
 interface JsonMap {
   [key: string]: AnyJson;
